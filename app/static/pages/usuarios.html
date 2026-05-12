@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Usuários — PlataformaVotacao</title>
+  <style>body{font-family:system-ui,Segoe UI,Arial;padding:20px;background:#0f172a;color:#e6eef8} .card{background:#0b1220;padding:16px;border-radius:8px;max-width:720px;margin:12px auto} pre{background:#071126;padding:12px;border-radius:6px}</style>
+</head>
+<body>
+</head>
+  <div class="card">
+    <div class="header">
+      <div class="brand"><div class="logo">PV</div><div><h1>Usuários</h1><div class="muted">Lista de usuários</div></div></div>
+      <div class="nav"><a href="/">Home</a><a href="/ui/cadastro">Cadastrar</a><a href="/ui/enquetes">Enquetes</a>
+        <span style="margin-left:12px;display:inline-flex;align-items:center;gap:8px">
+          <input id="global_token" placeholder="Token (opcional)" style="min-width:260px"/>
+          <button id="global_token_set">Set</button>
+          <button id="global_token_clear">Clear</button>
+        </span>
+      </div>
+    </div>
+    <div class="controls"><button onclick="listar()">Listar usuários</button></div>
+    <pre id="console">Pronto.</pre>
+  </div>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/global.js"></script>
+  <script>
+  const base = location.origin
+  async function listar(){
+    const r = await authFetch(base + '/usuarios')
+    const t = await r.text()
+    document.getElementById('console').textContent = t
+  }
+</script>
+</body>
+</html>

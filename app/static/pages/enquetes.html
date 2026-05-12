@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Enquetes — PlataformaVotacao</title>
+  <style>body{font-family:system-ui,Segoe UI,Arial;padding:20px;background:#0f172a;color:#e6eef8} .card{background:#0b1220;padding:16px;border-radius:8px;max-width:900px;margin:12px auto} pre{background:#071126;padding:12px;border-radius:6px}</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="brand"><div class="logo">PV</div><div><h1>Enquetes</h1><div class="muted">Criar e listar enquetes</div></div></div>
+      <div class="nav"><a href="/">Home</a><a href="/ui/cadastro">Cadastrar</a><a href="/ui/usuarios">Usuários</a>
+        <span style="margin-left:12px;display:inline-flex;align-items:center;gap:8px">
+          <input id="global_token" placeholder="Token (opcional)" style="min-width:260px"/>
+          <button id="global_token_set">Set</button>
+          <button id="global_token_clear">Clear</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <h3>Criar enquete</h3>
+        <input id="titulo" placeholder="Titulo" />
+        <input id="descricao" placeholder="Descricao" />
+        <input id="criador_id" placeholder="Criador ID (numero)" />
+        <input id="opcoes" placeholder="Opcoes (vírgula)" />
+        <div class="controls"><button onclick="criarEnquete()">Criar enquete</button></div>
+      </div>
+      <div class="col">
+        <h3>Listar enquetes</h3>
+        <div class="controls"><button onclick="listar()">Listar</button></div>
+        <pre id="console">Pronto.</pre>
+      </div>
+    </div>
+  </div>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/global.js"></script>
+  <script>
+  const base = location.origin
+  function write(v){document.getElementById('console').textContent = v}
+  async function criarEnquete(){
+    const titulo = document.getElementById('titulo').value
+    const descricao = document.getElementById('descricao').value
+    const criador_id = parseInt(document.getElementById('criador_id').value)
+    const opcoes = document.getElementById('opcoes').value.split(',').map(s=>s.trim()).filter(Boolean)
+    const r = await authFetch(base + '/enquetes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({titulo,descricao,criador_id,opcoes})})
+    write(await r.text())
+  }
+  async function listar(){
+    const r = await authFetch(base + '/enquetes')
+    write(await r.text())
+  }
+  </script>
+</body>
+</html>

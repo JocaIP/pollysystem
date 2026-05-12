@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cadastro — PlataformaVotacao</title>
+  <style>body{font-family:system-ui,Segoe UI,Arial;padding:20px;background:#0f172a;color:#e6eef8} .card{background:#0b1220;padding:16px;border-radius:8px;max-width:720px;margin:12px auto}</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="brand"><div class="logo">PV</div><div><h1>PlataformaVotacao</h1><div class="muted">Cadastro & Autenticação</div></div></div>
+      <div class="nav"><a href="/">Home</a><a href="/ui/usuarios">Usuários</a><a href="/ui/enquetes">Enquetes</a></div>
+    </div>
+    <div>
+        <h3>Registrar conta</h3>
+        <input id="nome_reg" placeholder="Seu nome" />
+        <input id="email_reg" placeholder="email@example.com" />
+        <input id="senha_reg" type="password" placeholder="senha" />
+        <div class="controls"><button id="btn_reg" onclick="registrar()">Registrar</button></div>
+    </div>
+
+    <div>
+      <h3>Login</h3>
+        <input id="email_log" placeholder="email@example.com" />
+        <input id="senha_log" type="password" placeholder="senha" />
+        <div class="controls">
+          <button id="btn_log" onclick="login()">Login</button>
+          <div style="display:flex;align-items:center;gap:8px;margin-left:12px">
+            <input id="global_token" placeholder="Token (opcional)" style="min-width:260px"/>
+            <button id="global_token_set">Set</button>
+            <button id="global_token_clear">Clear</button>
+          </div>
+          <div class="muted">Token: <code class="token-display">(nenhum)</code></div>
+        </div>
+    </div>
+
+    <h3>Console</h3>
+    <pre id="console">Pronto.</pre>
+  </div>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/global.js"></script>
+    <script>
+const base = location.origin
+function write(v){document.getElementById('console').textContent = v}
+async function registrar(){
+  const btn = document.getElementById('btn_reg')
+  const nome = document.getElementById('nome_reg').value.trim()
+  const email = document.getElementById('email_reg').value.trim()
+  const senha = document.getElementById('senha_reg').value
+  if(!email || !senha){ return write('email e senha são obrigatórios') }
+  btn.disabled = true
+  try{
+    const r = await fetch(base + '/auth/registrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,email,senha})})
+    const t = await r.json().catch(()=>null)
+    if(r.status>=200 && r.status<300){
+      write(JSON.stringify(t||{msg:'Registrado'},null,2))
+    } else {
+      write(JSON.stringify(t||{erro:await r.text()},null,2))
+    }
+  }catch(e){ write('erro: '+e.message) }
+  finally{ btn.disabled = false }
+}
+async function login(){
+  const btn = document.getElementById('btn_log')
+  const email = document.getElementById('email_log').value.trim()
+  const senha = document.getElementById('senha_log').value
+  if(!email || !senha){ return write('email e senha são obrigatórios') }
+  btn.disabled = true
+  try{
+    const r = await fetch(base + '/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,senha})})
+    const j = await r.json()
+    write(JSON.stringify(j,null,2))
+    if(j.token){ window.pv.setToken(j.token) }
+  }catch(e){ write('erro: '+e.message) }
+  finally{ btn.disabled = false }
+}
+</script>
+</body>
+</html>
