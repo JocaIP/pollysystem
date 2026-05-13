@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Votar — PlataformaVotacao</title>
+  <style>body{font-family:system-ui,Segoe UI,Arial;padding:20px;background:#0f172a;color:#e6eef8} .card{background:#0b1220;padding:16px;border-radius:8px;max-width:720px;margin:12px auto} pre{background:#071126;padding:12px;border-radius:6px}</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="brand"><div class="logo">PV</div><div><h1>Votos & Resultados</h1><div class="muted">Registrar voto e ver resultados</div></div></div>
+      <div class="nav"><a href="/">Home</a><a href="/ui/enquetes">Enquetes</a><a href="/ui/usuarios">Usuários</a>
+        <span style="margin-left:12px;display:inline-flex;align-items:center;gap:8px">
+          <input id="global_token" placeholder="Token (opcional)" style="min-width:260px"/>
+          <button id="global_token_set">Set</button>
+          <button id="global_token_clear">Clear</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <h3>Votar</h3>
+        <input id="enquete_id" placeholder="Enquete ID" />
+        <input id="opcao_id" placeholder="Opcao ID" />
+        <input id="usuario_id" placeholder="Usuario ID" />
+        <div class="controls"><button onclick="votar()">Votar</button></div>
+      </div>
+      <div class="col">
+        <h3>Ver resultado</h3>
+        <input id="res_enquete" placeholder="Enquete ID" />
+        <div class="controls"><button onclick="resultado()">Resultado</button></div>
+        <pre id="console">Pronto.</pre>
+      </div>
+    </div>
+  </div>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/global.js"></script>
+  <script>
+  const base = location.origin
+  async function votar(){
+    const enquete_id = parseInt(document.getElementById('enquete_id').value)
+    const opcao_id = parseInt(document.getElementById('opcao_id').value)
+    const usuario_id = parseInt(document.getElementById('usuario_id').value)
+    const r = await authFetch(base + '/votos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enquete_id,opcao_id,usuario_id})})
+    document.getElementById('console').textContent = await r.text()
+  }
+  async function resultado(){
+    const id = document.getElementById('res_enquete').value
+    const r = await authFetch(base + '/votos/resultado/' + id)
+    document.getElementById('console').textContent = await r.text()
+  }
+  </script>
+</body>
+</html>
