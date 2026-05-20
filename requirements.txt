@@ -2,3 +2,5 @@ flask
 requests
 pytest
 httpx
+colorama
+PySide6
