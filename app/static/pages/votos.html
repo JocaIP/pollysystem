@@ -8,29 +8,24 @@
 </head>
 <body>
   <div class="card">
-    <div class="header">
+      <div class="header">
       <div class="brand"><div class="logo">PV</div><div><h1>Votos & Resultados</h1><div class="muted">Registrar voto e ver resultados</div></div></div>
-      <div class="nav"><a href="/">Home</a><a href="/ui/enquetes">Enquetes</a><a href="/ui/usuarios">Usuários</a>
-        <span style="margin-left:12px;display:inline-flex;align-items:center;gap:8px">
-          <input id="global_token" placeholder="Token (opcional)" style="min-width:260px"/>
-          <button id="global_token_set">Set</button>
-          <button id="global_token_clear">Clear</button>
-        </span>
+      <div class="nav"><a href="/ui/cadastro">Cadastrar</a><a href="/ui/usuarios">Usuários</a><a href="/ui/enquetes">Enquetes</a><a href="/ui/votos">Votar</a>
       </div>
     </div>
 
     <div class="row">
       <div class="col">
-        <h3>Votar</h3>
-        <input id="enquete_id" placeholder="Enquete ID" />
-        <input id="opcao_id" placeholder="Opcao ID" />
-        <input id="usuario_id" placeholder="Usuario ID" />
-        <div class="controls"><button onclick="votar()">Votar</button></div>
+        <h3>Localizar enquete</h3>
+        <input id="search_term" placeholder="Digite id ou nome da enquete" />
+        <div class="controls"><button onclick="buscarEnquete()">Buscar</button></div>
+        <div id="enquete_info">Nenhuma enquete selecionada.</div>
       </div>
       <div class="col">
-        <h3>Ver resultado</h3>
-        <input id="res_enquete" placeholder="Enquete ID" />
-        <div class="controls"><button onclick="resultado()">Resultado</button></div>
+        <h3>Votar</h3>
+        <div id="voto_area">
+          <div>Selecione uma enquete antes de votar.</div>
+        </div>
         <pre id="console">Pronto.</pre>
       </div>
     </div>
@@ -39,17 +34,63 @@
   <script src="/static/js/global.js"></script>
   <script>
   const base = location.origin
-  async function votar(){
-    const enquete_id = parseInt(document.getElementById('enquete_id').value)
-    const opcao_id = parseInt(document.getElementById('opcao_id').value)
-    const usuario_id = parseInt(document.getElementById('usuario_id').value)
-    const r = await authFetch(base + '/votos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enquete_id,opcao_id,usuario_id})})
-    document.getElementById('console').textContent = await r.text()
+  let enqueteSelecionada = null
+
+  async function buscarEnquete(){
+    const term = document.getElementById('search_term').value.trim()
+    const info = document.getElementById('enquete_info')
+    enqueteSelecionada = null
+    if(!term){ info.textContent = 'Digite id ou nome.'; return }
+    // se for inteiro, buscar por id
+    if(/^[0-9]+$/.test(term)){
+      const r = await authFetch(base + '/enquetes/' + term)
+      if(!r.ok){ info.textContent = 'Enquete não encontrada.'; return }
+      const e = await r.json()
+      enqueteSelecionada = e
+      renderEnqueteForVoting(e)
+      return
+    }
+    // buscar por nome (client-side: obter todas e filtrar)
+    const r = await authFetch(base + '/enquetes')
+    if(!r.ok){ info.textContent = 'Erro ao listar enquetes.'; return }
+    const arr = await r.json()
+    const found = arr.filter(x=> (x.titulo||'').toLowerCase().includes(term.toLowerCase()))
+    if(found.length===0){ info.textContent = 'Nenhuma enquete encontrada com esse nome.'; return }
+    // escolher a primeira correspondência
+    enqueteSelecionada = found[0]
+    renderEnqueteForVoting(enqueteSelecionada)
   }
-  async function resultado(){
-    const id = document.getElementById('res_enquete').value
-    const r = await authFetch(base + '/votos/resultado/' + id)
-    document.getElementById('console').textContent = await r.text()
+
+  function renderEnqueteForVoting(e){
+    const info = document.getElementById('enquete_info')
+    info.innerHTML = `<strong>Id ${e.id} — ${e.titulo}</strong> <div>${e.descricao||''}</div>`
+    const area = document.getElementById('voto_area')
+    const optionsHtml = (e.opcoes||[]).map(o=>`<label><input type="radio" name="opcao" value="${o.id}"/> ${o.id}: ${o.texto}</label>`).join('<br/>')
+    area.innerHTML = `
+      <div>${optionsHtml}</div>
+      <div style="margin-top:8px">Usuario ID: <input id="v_usuario_id" style="width:100px"/></div>
+      <div style="margin-top:8px"><button onclick="votar()">Votar</button></div>
+      <div style="margin-top:8px"><button onclick="verResultado()">Ver resultado</button></div>
+    `
+  }
+
+  async function votar(){
+    if(!enqueteSelecionada){ document.getElementById('console').textContent = 'Selecione uma enquete primeiro.'; return }
+    const usuario_id = parseInt(document.getElementById('v_usuario_id').value)
+    const opc = document.querySelector('input[name="opcao"]:checked')
+    if(!opc){ document.getElementById('console').textContent = 'Selecione uma opção.'; return }
+    if(!usuario_id){ document.getElementById('console').textContent = 'Informe usuario_id (numero).'; return }
+    const body = { enquete_id: enqueteSelecionada.id, opcao_id: parseInt(opc.value), usuario_id }
+    const r = await authFetch(base + '/votos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    const txt = await r.text()
+    document.getElementById('console').textContent = txt
+  }
+
+  async function verResultado(){
+    if(!enqueteSelecionada){ document.getElementById('console').textContent = 'Selecione uma enquete primeiro.'; return }
+    const r = await authFetch(base + '/votos/resultado/' + enqueteSelecionada.id)
+    const j = await r.json()
+    document.getElementById('console').textContent = JSON.stringify(j)
   }
   </script>
 </body>

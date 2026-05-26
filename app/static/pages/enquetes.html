@@ -8,14 +8,9 @@
 </head>
 <body>
   <div class="card">
-    <div class="header">
+      <div class="header">
       <div class="brand"><div class="logo">PV</div><div><h1>Enquetes</h1><div class="muted">Criar e listar enquetes</div></div></div>
-      <div class="nav"><a href="/">Home</a><a href="/ui/cadastro">Cadastrar</a><a href="/ui/usuarios">Usuários</a>
-        <span style="margin-left:12px;display:inline-flex;align-items:center;gap:8px">
-          <input id="global_token" placeholder="Token (opcional)" style="min-width:260px"/>
-          <button id="global_token_set">Set</button>
-          <button id="global_token_clear">Clear</button>
-        </span>
+      <div class="nav"><a href="/ui/cadastro">Cadastrar</a><a href="/ui/usuarios">Usuários</a><a href="/ui/enquetes">Enquetes</a><a href="/ui/votos">Votar</a>
       </div>
     </div>
 
@@ -31,6 +26,7 @@
       <div class="col">
         <h3>Listar enquetes</h3>
         <div class="controls"><button onclick="listar()">Listar</button></div>
+        <div id="listado">Nenhuma enquete listada.</div>
         <pre id="console">Pronto.</pre>
       </div>
     </div>
@@ -50,7 +46,42 @@
   }
   async function listar(){
     const r = await authFetch(base + '/enquetes')
-    write(await r.text())
+    const data = await r.json()
+    const cont = document.getElementById('listado')
+    if(!Array.isArray(data) || data.length===0){
+      cont.innerHTML = '<div>(nenhuma enquete)</div>'
+      return
+    }
+    cont.innerHTML = data.map(e=>{
+      // build per-enquete HTML: show id, titulo, estado, opcoes and a select to change estado
+      const opcs = (e.opcoes||[]).map(o=>`<li>${o.id}: ${o.texto}</li>`).join('')
+      const estadoAtual = e.estado || 'rascunho'
+      const select = `<select data-eid="${e.id}" class="estado-select">
+        <option value="aberta" ${estadoAtual==='aberta'? 'selected':''}>ABERTA</option>
+        <option value="encerrada" ${estadoAtual==='encerrada'? 'selected':''}>FECHADA</option>
+      </select>`
+      const btn = `<button onclick="mudarEstado(${e.id})">Aplicar</button>`
+      return `<div style="border:1px solid rgba(255,255,255,0.04);padding:10px;margin:8px 0;border-radius:6px">
+        <strong>Id ${e.id} — ${e.titulo}</strong> <span style="float:right">Estado: <em>${estadoAtual}</em></span>
+        <div>${e.descricao||''}</div>
+        <ul>${opcs}</ul>
+        <div style="margin-top:6px">${select} ${btn}</div>
+      </div>`
+    }).join('')
+  }
+
+  async function mudarEstado(enqueteId){
+    // find select for that enquete
+    const sel = document.querySelector(`select[data-eid='${enqueteId}']`)
+    if(!sel) return alert('Seleção não encontrada')
+    const novo = sel.value
+    const r = await authFetch(base + `/enquetes/${enqueteId}/estado`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({estado:novo})})
+    if(!r.ok){
+      document.getElementById('console').textContent = 'Erro: ' + await r.text()
+    } else {
+      document.getElementById('console').textContent = 'Estado alterado.'
+      listar()
+    }
   }
   </script>
 </body>

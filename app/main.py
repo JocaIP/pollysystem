@@ -30,26 +30,29 @@ def create_app() -> Flask:
 
     show_ui = os.environ.get("SHOW_UI", "false").lower() in ("1", "true", "yes")
 
-    if show_ui:
-        @app.route('/static/<path:filename>')
-        def static_files(filename):
-            return send_from_directory('app/static', filename)
+    # Expose static frontend files and UI routes always so the pages are reachable
+    # directly (helps when the server is started without the env variable).
+    @app.route('/static/<path:filename>')
+    def static_files(filename):
+        project_root = Path(__file__).resolve().parents[1]
+        static_dir = project_root / 'app' / 'static'
+        return send_from_directory(str(static_dir), filename)
 
-        @app.route('/ui/cadastro')
-        def ui_cadastro():
-            return redirect('/static/pages/cadastro.html')
+    @app.route('/ui/cadastro')
+    def ui_cadastro():
+        return redirect('/static/pages/cadastro.html')
 
-        @app.route('/ui/enquetes')
-        def ui_enquetes():
-            return redirect('/static/pages/enquetes.html')
+    @app.route('/ui/enquetes')
+    def ui_enquetes():
+        return redirect('/static/pages/enquetes.html')
 
-        @app.route('/ui/usuarios')
-        def ui_usuarios():
-            return redirect('/static/pages/usuarios.html')
+    @app.route('/ui/usuarios')
+    def ui_usuarios():
+        return redirect('/static/pages/usuarios.html')
 
-        @app.route('/ui/votos')
-        def ui_votos():
-            return redirect('/static/pages/votos.html')
+    @app.route('/ui/votos')
+    def ui_votos():
+        return redirect('/static/pages/votos.html')
 
     @app.route('/docs')
     def docs_page():
@@ -104,6 +107,11 @@ GET /votos/resultado/&lt;enquete_id&gt;
 
     @app.route('/')
     def root():
+        # If UI is exposed, prefer redirecting root to the UI landing page.
+        show_ui_local = os.environ.get("SHOW_UI", "false").lower() in ("1", "true", "yes")
+        if show_ui_local:
+            return redirect('/ui/enquetes')
+
         project_root = Path(__file__).resolve().parents[1]
         qti_path = project_root / 'QTI_basico.md'
         fallback_path = project_root / 'QTO_basico.md'

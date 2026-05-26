@@ -9,17 +9,15 @@
 <body>
 </head>
   <div class="card">
-    <div class="header">
+      <div class="header">
       <div class="brand"><div class="logo">PV</div><div><h1>Usuários</h1><div class="muted">Lista de usuários</div></div></div>
-      <div class="nav"><a href="/">Home</a><a href="/ui/cadastro">Cadastrar</a><a href="/ui/enquetes">Enquetes</a>
-        <span style="margin-left:12px;display:inline-flex;align-items:center;gap:8px">
-          <input id="global_token" placeholder="Token (opcional)" style="min-width:260px"/>
-          <button id="global_token_set">Set</button>
-          <button id="global_token_clear">Clear</button>
-        </span>
-      </div>
+      <div class="nav"><a href="/ui/cadastro">Cadastrar</a><a href="/ui/usuarios">Usuários</a><a href="/ui/enquetes">Enquetes</a><a href="/ui/votos">Votar</a></div>
     </div>
-    <div class="controls"><button onclick="listar()">Listar usuários</button></div>
+    <div style="margin-top:12px">
+      <input id="search_term" placeholder="Buscar por nome ou email" style="min-width:320px"/>
+      <button onclick="buscar()">Buscar</button>
+      <button onclick="listar()">Listar todos</button>
+    </div>
     <pre id="console">Pronto.</pre>
   </div>
   <link rel="stylesheet" href="/static/css/style.css">
@@ -30,6 +28,16 @@
     const r = await authFetch(base + '/usuarios')
     const t = await r.text()
     document.getElementById('console').textContent = t
+  }
+
+  async function buscar(){
+    const term = document.getElementById('search_term').value.trim().toLowerCase()
+    if(!term){ return listar() }
+    const r = await authFetch(base + '/usuarios')
+    if(!r.ok){ document.getElementById('console').textContent = 'Erro ao listar usuários'; return }
+    const arr = await r.json()
+    const found = arr.filter(u => ((u.nome||'').toLowerCase().includes(term) || (u.email||'').toLowerCase().includes(term)))
+    document.getElementById('console').textContent = JSON.stringify(found, null, 2)
   }
 </script>
 </body>

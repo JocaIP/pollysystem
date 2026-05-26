@@ -1,14 +1,27 @@
 from typing import List
 from app.repositories.enquete_repository import EnqueteRepository
-from app.models.enquete import Enquete, OpcaoVoto, EstadoRascunho
+from app.models.enquete import Enquete, OpcaoVoto, EstadoRascunho, EstadoAberta, EstadoEncerrada
 
 # ── FACTORY PATTERN ───────────────────────────────────────────────────────────
 class FabricaDeEnquetes:
     @staticmethod
-    def criar(id, titulo, descricao, criador_id, opcoes_texto) -> Enquete:
+    def criar(id, titulo, descricao, criador_id, opcoes_texto, estado: str = None) -> Enquete:
         opcoes = [OpcaoVoto(id=i + 1, texto=txt) for i, txt in enumerate(opcoes_texto)]
+        # decide estado inicial se informado
+        if estado:
+            est = estado.lower()
+            if est in ("aberta", "aberto"):
+                inicial = EstadoAberta()
+            elif est in ("encerrada", "fechada", "fechado"):
+                inicial = EstadoEncerrada()
+            elif est in ("rascunho", "draft"):
+                inicial = EstadoRascunho()
+            else:
+                raise ValueError(f"Estado inicial inválido: {estado}")
+        else:
+            inicial = EstadoRascunho()
         return Enquete(id=id, titulo=titulo, descricao=descricao,
-                       criador_id=criador_id, _estado=EstadoRascunho(), opcoes=opcoes)
+                       criador_id=criador_id, _estado=inicial, opcoes=opcoes)
 
 # ── SERVICE LAYER ─────────────────────────────────────────────────────────────
 class GerenciamentoEnqueteService:
@@ -16,10 +29,10 @@ class GerenciamentoEnqueteService:
         self.repo = EnqueteRepository()
         self._counter = 1
 
-    def criar_enquete(self, titulo, descricao, criador_id, opcoes_texto) -> Enquete:
+    def criar_enquete(self, titulo, descricao, criador_id, opcoes_texto, estado: str = None) -> Enquete:
         if len(opcoes_texto) < 2:
             raise ValueError("A enquete precisa ter pelo menos 2 opções")
-        enquete = FabricaDeEnquetes.criar(self._counter, titulo, descricao, criador_id, opcoes_texto)
+        enquete = FabricaDeEnquetes.criar(self._counter, titulo, descricao, criador_id, opcoes_texto, estado=estado)
         self._counter += 1
         self.repo.add(enquete)
         return enquete

@@ -1,0 +1,54 @@
+/* Basic dark QSS for a modern look (inspirations: Discord/Windows11) */
+QWidget {
+  background: #0b1220;
+  color: #e6eef8;
+  font-family: "Segoe UI", Roboto, Arial;
+}
+
+QPushButton {
+  background-color: #2563eb;
+  color: white;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+QPushButton:hover { background-color: #1e40af; }
+QPushButton:disabled { background-color: #374151; }
+
+QLineEdit, QTextEdit {
+  background: #071126;
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 8px;
+  border-radius: 6px;
+}
+
+QListWidget { background: transparent; border: none; }
+
+QProgressBar {
+  background: #071126;
+  border-radius: 6px;
+  height: 14px;
+}
+QProgressBar::chunk { background: #06b6d4; border-radius: 6px; }
+
+/* Sidebar */
+QFrame#sidebar { background: #071026; border-right: 1px solid rgba(255,255,255,0.03); }
+
+/* Modern buttons and sidebar */
+QPushButton { min-height: 34px; padding: 10px 14px; font-weight:600 }
+QPushButton#sidebarButton { border-radius: 10px; background: linear-gradient(180deg,#2b6df6,#1747c7); }
+QPushButton#sidebarButton:hover { background: linear-gradient(180deg,#1e50d8,#0f3aa8); }
+
+/* Toast and loader labels */
+QLabel#toastLabel {
+  background: rgba(15,23,42,0.92);
+  color: #e6eef8;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+QLabel#loaderLabel { color: #e6eef8; font-weight:600; }
+
+/* List items */
+QListWidget::item { padding: 8px 6px; }
+

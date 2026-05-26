@@ -8,9 +8,9 @@
 </head>
 <body>
   <div class="card">
-    <div class="header">
+      <div class="header">
       <div class="brand"><div class="logo">PV</div><div><h1>PlataformaVotacao</h1><div class="muted">Cadastro & Autenticação</div></div></div>
-      <div class="nav"><a href="/">Home</a><a href="/ui/usuarios">Usuários</a><a href="/ui/enquetes">Enquetes</a></div>
+      <div class="nav"><a href="/ui/cadastro">Cadastrar</a><a href="/ui/usuarios">Usuários</a><a href="/ui/enquetes">Enquetes</a><a href="/ui/votos">Votar</a></div>
     </div>
     <div>
         <h3>Registrar conta</h3>
@@ -27,11 +27,8 @@
         <div class="controls">
           <button id="btn_log" onclick="login()">Login</button>
           <div style="display:flex;align-items:center;gap:8px;margin-left:12px">
-            <input id="global_token" placeholder="Token (opcional)" style="min-width:260px"/>
-            <button id="global_token_set">Set</button>
-            <button id="global_token_clear">Clear</button>
+            <!-- token removed -->
           </div>
-          <div class="muted">Token: <code class="token-display">(nenhum)</code></div>
         </div>
     </div>
 

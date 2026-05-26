@@ -1,3 +1,0 @@
-@echo off
-echo Iniciando servidor e frontend Qt...
-python app\client\qt_frontend_launcher.py
