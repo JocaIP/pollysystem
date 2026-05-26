@@ -1,7 +1,8 @@
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QListWidget, QStackedWidget, QLabel, QFrame
+from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QListWidget, QStackedWidget, QLabel, QFrame, QLineEdit, QComboBox
 from PySide6.QtCore import Qt
 from ui.windows.create_poll_window import CreatePollWindow
 from ui.windows.vote_window import VoteWindow
+from ui.windows.polls_window import PollsWindow
 from controllers.poll_controller import PollController
 from controllers.user_controller import UserController
 from ui.widgets.toast import Toast
@@ -59,14 +60,35 @@ class DashboardWindow(QWidget):
         btn_enquetes.clicked.connect(lambda: self.stack.setCurrentIndex(2))
         btn_votar.clicked.connect(lambda: self.stack.setCurrentIndex(3))
 
-        # enrich enquetes page with a create button and list
+        # enrich enquetes page with search/filter, create button and list
         enq_layout = QVBoxLayout()
+        # top controls: search + state filter
+        top = QHBoxLayout()
+        self.enq_search = QLineEdit()
+        self.enq_search.setPlaceholderText('Buscar enquetes por título ou descrição')
+        self.enq_state = QComboBox()
+        self.enq_state.addItem('Todas', 'todas')
+        self.enq_state.addItem('Abertas', 'abertas')
+        self.enq_state.addItem('Fechadas', 'fechadas')
+        self.enq_state.addItem('Rascunho', 'rascunho')
+        top.addWidget(self.enq_search)
+        top.addWidget(self.enq_state)
+        enq_layout.addLayout(top)
+
         btn_create = QPushButton('Criar Enquete')
         btn_create.clicked.connect(self.open_create_poll)
         enq_layout.addWidget(btn_create)
+        btn_view_all = QPushButton('Ver todas as enquetes')
+        enq_layout.addWidget(btn_view_all)
         self.enquetes_list = QListWidget()
         enq_layout.addWidget(self.enquetes_list)
         self.page_enquetes.setLayout(enq_layout)
+
+        # wire search/filter
+        self.enq_search.textChanged.connect(self.filter_enquetes)
+        self.enq_state.currentIndexChanged.connect(self.filter_enquetes)
+
+        btn_view_all.clicked.connect(self.open_all_polls)
 
         # double click on poll to open vote view
         self.enquetes_list.itemDoubleClicked.connect(self.open_poll_in_vote)
@@ -81,10 +103,28 @@ class DashboardWindow(QWidget):
         self.refresh_users()
 
         btn_refresh_users.clicked.connect(self.refresh_users)
+        # initial populate of enquetes list
+        self.filter_enquetes()
 
     def refresh_polls(self):
         self.enquetes_list.clear()
         for p in self.poll_ctrl.list_polls():
+            self.enquetes_list.addItem(f'{p.id} — {p.titulo} [{p.estado}]')
+
+    def filter_enquetes(self):
+        term = self.enq_search.text().strip().lower() if hasattr(self, 'enq_search') else ''
+        state_sel = self.enq_state.currentData() if hasattr(self, 'enq_state') else 'todas'
+        self.enquetes_list.clear()
+        for p in self.poll_ctrl.list_polls():
+            if state_sel and state_sel != 'todas':
+                if state_sel == 'abertas' and p.estado.lower() != 'aberta':
+                    continue
+                if state_sel == 'fechadas' and p.estado.lower() not in ('encerrada', 'fechada'):
+                    continue
+                if state_sel == 'rascunho' and p.estado.lower() != 'rascunho':
+                    continue
+            if term and term not in p.titulo.lower() and term not in (p.descricao or '').lower():
+                continue
             self.enquetes_list.addItem(f'{p.id} — {p.titulo} [{p.estado}]')
 
     def refresh_users(self):
@@ -103,6 +143,10 @@ class DashboardWindow(QWidget):
         dlg = CreatePollWindow(current_user=self.current_user, parent=self)
         if dlg.exec():
             self.refresh_polls()
+
+    def open_all_polls(self):
+        dlg = PollsWindow(current_user=self.current_user, parent=self)
+        dlg.exec()
 
     def open_poll_in_vote(self, item):
         # item text format: '{id} — {titulo} [{estado}]'
